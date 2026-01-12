@@ -37,7 +37,7 @@ export class UsersService {
     );
   }
 
-  async findbyClerkuserId(clerkUserId: string){
+  async findByClerkUserId(clerkUserId: string){
      return this.userModel.findOne({clerkUserId})
   }
 }
