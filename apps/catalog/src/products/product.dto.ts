@@ -39,3 +39,26 @@ export class GetProductByIdDto {
   @IsString()
   id: string;
 }
+
+export class UpdateProductDto {
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @IsString()
+  @IsOptional()
+  description?: string;
+
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  price?: number;
+
+  @IsOptional()
+  @IsEnum(ProductStatus)
+  status?: ProductStatus;
+
+  @IsString()
+  @IsOptional()
+  imageUrl?: string;
+}

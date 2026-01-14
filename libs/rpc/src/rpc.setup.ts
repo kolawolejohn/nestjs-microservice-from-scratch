@@ -7,6 +7,9 @@ export function applyToMicroservicesLayer(app: INestMicroservice) {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      transformOptions: {
+        enableImplicitConversion: true,
+      },
     }),
   );
 
