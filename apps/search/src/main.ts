@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { SearchModule } from './search.module';
 import { Logger } from '@nestjs/common';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { applyToMicroservicesLayer } from '@app/rpc';
 
 async function bootstrap() {
   process.title = 'search';
@@ -16,12 +17,15 @@ async function bootstrap() {
       options: {
         urls: [rmqUrl],
         queue,
+        noAck: false,
         queueOptions: {
           durable: false,
         },
       },
     },
   );
+
+  applyToMicroservicesLayer(app);
 
   app.enableShutdownHooks();
 

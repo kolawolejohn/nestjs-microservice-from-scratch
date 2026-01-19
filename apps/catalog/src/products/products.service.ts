@@ -8,16 +8,28 @@ import {
   UpdateProductDto,
 } from './product.dto';
 import { rpcBadRequest, rpcNotFoundRequest } from '@app/rpc';
+import { ProductEventPublisher } from '../events/product-events.publisher';
 
 @Injectable()
 export class ProductsService {
   constructor(
     @InjectModel(Product.name)
     private readonly productModel: Model<ProductDocument>,
+    private readonly events: ProductEventPublisher,
   ) {}
 
   async createNewProduct(input: CreateProductDto) {
     const newlyCreatedProduct = await this.productModel.create(input);
+    //emit the event, after db success
+    await this.events.productCreated({
+      productId: String(newlyCreatedProduct._id),
+      name: newlyCreatedProduct.name,
+      description: newlyCreatedProduct.description,
+      status: (newlyCreatedProduct.status ?? 'DRAFT') as 'DRAFT' | 'ACTIVE',
+      price: newlyCreatedProduct.price,
+      imageUrl: newlyCreatedProduct.imageUrl,
+      createdByClerkUserId: newlyCreatedProduct.createdByClerkUserId,
+    });
     return newlyCreatedProduct;
   }
 
@@ -83,6 +95,16 @@ export class ProductsService {
       rpcNotFoundRequest('product not found');
     }
 
+    await this.events.productUpdated({
+      productId: String(updated._id),
+      name: updated.name,
+      description: updated.description,
+      status: (updated.status ?? 'DRAFT') as 'DRAFT' | 'ACTIVE',
+      price: updated.price,
+      imageUrl: updated.imageUrl,
+      createdByClerkUserId: updated.createdByClerkUserId,
+    });
+
     return updated;
   }
 
@@ -96,6 +118,10 @@ export class ProductsService {
     if (!deleted) {
       rpcNotFoundRequest('product not found');
     }
+
+    await this.events.productDeleted({
+      productId: String(deleted._id),
+    });
 
     return deleted;
   }
